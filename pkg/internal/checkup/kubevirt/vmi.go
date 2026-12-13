@@ -17,12 +17,12 @@
  *
  */
 
-package checkup
+package kubevirt
 
 import (
 	"fmt"
 
-	"github.com/kiagnose/kubevirt-storage-checkup/pkg/internal/checkup/vmi"
+	"github.com/kiagnose/kubevirt-storage-checkup/pkg/internal/checkup/kubevirt/vmi"
 	"github.com/kiagnose/kubevirt-storage-checkup/pkg/internal/config"
 
 	snapshotv1 "github.com/kubernetes-csi/external-snapshotter/client/v4/apis/volumesnapshot/v1"
@@ -37,7 +37,8 @@ const (
 	terminationGracePeriodSeconds = 0
 )
 
-func newVMUnderTest(name string, pvc *corev1.PersistentVolumeClaim, snap *snapshotv1.VolumeSnapshot,
+// newVMUnderTest builds the test VM. Every disk uses storageClass, not the golden image's.
+func newVMUnderTest(name, storageClass string, pvc *corev1.PersistentVolumeClaim, snap *snapshotv1.VolumeSnapshot,
 	checkupConfig config.Config, numBlankDataVolumes int) *kvcorev1.VirtualMachine {
 	dvName := getVMDvName(name)
 	dvOpts := []vmi.DataVolumeOption{}
@@ -48,8 +49,8 @@ func newVMUnderTest(name string, pvc *corev1.PersistentVolumeClaim, snap *snapsh
 		dvOpts = append(dvOpts, vmi.WithDataVolumeSnapshotSource(snap))
 	}
 
-	if checkupConfig.StorageClass != "" {
-		dvOpts = append(dvOpts, vmi.WithDataVolumeStorageClass(checkupConfig.StorageClass))
+	if storageClass != "" {
+		dvOpts = append(dvOpts, vmi.WithDataVolumeStorageClass(storageClass))
 	}
 
 	optionsToApply := []vmi.Option{
@@ -61,7 +62,7 @@ func newVMUnderTest(name string, pvc *corev1.PersistentVolumeClaim, snap *snapsh
 	}
 
 	optionsToApply = append(optionsToApply,
-		blankDataVolumeOptions(dvName, numBlankDataVolumes, checkupConfig.StorageClass)...)
+		blankDataVolumeOptions(dvName, numBlankDataVolumes, storageClass)...)
 
 	return vmi.NewVM(name, optionsToApply...)
 }

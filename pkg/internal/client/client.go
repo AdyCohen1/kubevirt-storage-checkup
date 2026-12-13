@@ -116,6 +116,10 @@ func (c *Client) CreateDataVolume(ctx context.Context, namespace string, dv *cdi
 	return c.CdiClient().CdiV1beta1().DataVolumes(namespace).Create(ctx, dv, metav1.CreateOptions{})
 }
 
+func (c *Client) GetDataVolume(ctx context.Context, namespace, name string) (*cdiv1.DataVolume, error) {
+	return c.CdiClient().CdiV1beta1().DataVolumes(namespace).Get(ctx, name, metav1.GetOptions{})
+}
+
 func (c *Client) DeleteDataVolume(ctx context.Context, namespace, name string) error {
 	return c.CdiClient().CdiV1beta1().DataVolumes(namespace).Delete(ctx, name, metav1.DeleteOptions{})
 }
